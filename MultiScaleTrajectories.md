@@ -1,0 +1,95 @@
+For context on the algorithms and techniques described below, see [my thesis](https://iverb.me/research/thesis.pdf).
+
+# Algorithm types and implementations
+
+- `Single Trajectory Multi-Scale Simplification`: simplifying an input curve at various levels of details using a given set of error criteria.
+  - `H - Optimal - Cubic`. progressive. Optimal progressive simplification algorithm running in using weighted Imai-Iri simplification.
+  - `H - Optimal - Quartic`. progressive. A slower version of the optimal progressive simplification algorithm, which uses a separate run of Dijkstra's algorithm for computing the shortcut weight of every shortcut on every scale, as opposed to running Dijkstra only once for every shortcut sharing the same source node.
+  - `H - Imai Iri Bottom Up`. Progressive simplification heuristic using Imai-Iri which starts at the finest scale, and restricts simplification of the next (coarser) scale to strictly contain a subset of the resulting simplification to ensure the resulting simplification is progressive.
+  - `H - Imai Iri Bottom Up - Cao`. The same simplification heuristic, but ensures that the resulting simplification is progressive by re-using the simplification of the previous (finer) scale as input for the simplification of the next (coarser) scale (as proposed by Cao et al.). Faster, but will not guarantee that the simplification holds to the error criterion.
+  - `H - Imai Iri Top Down`. A similar heuristic which instead starts at the coarsest scale, and for each edge `(pi, pj)` in the resulting simplification, recursively computes a simplification on the next (finer) scale between `pi` and `pj` which are then concatenated together.
+  - `H - Douglas Peucker Bottom Up`. Similar bottom-up heuristic as with Imai-Iri, but replaces the simplification sub-routine with the heuristic by Douglas and Peucker. This algorithm also re-uses the resulting simplifications as input for simplifying at the next scale (Cao et al.), but unlike `H - Imai Iri Bottom Up - Cao`, this algorithm does not drop compliance with the error criterion due to the nature of the Douglas-Peucker heuristic.
+  - `H - Douglas Peucker Top Down`. Similar top-down heuristic as with Imai-Iri, but replaces the simplification sub-routine with the heuristic by Douglas and Peucker.
+  - `Imai-Iri`. Non-progressive simplification using Imai-Iri, where each scale is simplified independently. Acts as a baseline.
+
+  For each of these algorithms except for the ones using Douglas-Peucker, it is possible to configure how the shortcut graphs are computed and how shortest paths are found in them. The configuration options are in line with the configuration options outlined below.
+  
+- `Shortcut finding - Multi Scale`: finding all sets of shortcuts given a set of errors. All algorithms listed below use the Hausdorff distance as error measure.
+  - `Brute force`. Naive implementation which explicitly calculates the Hausdorff distance for each shortcut independently.
+  - `Chin Chan`. Chin and Chan's algorithm for constructing the shortcut graph. Commonly used in unison with Imai-Iri when simplifying for the Hausdorff distance.
+  - `Convex Hulls`. Uses convex hulls of contiguous sequences of the input curve to incrementally determine the exact Hausdorff distance of every shortcut with a common source node `pi`. This is done using extreme point queries on a left-leaning red-black trees annotated with the point furthest from `pi`.
+   
+   The following options are available for each of these algorithms:
+     - `Shortcut Set Builder`. This is the means of representing the shortcuts over the various scales.
+        - `Simple`. A simple representation which explicitly stores a shortcut graph representation for each scale.
+        - `Compact - min level`. Compact representation for reducing memory pressure when simplifying for many scales. For this representation, we use the fact that if a shortcut occurs on scale `x`, it must also occur in all scales `y` where `y > x`, since these scales will allow for a higher error. This representation takes advantage of this by simply maintaining a dictionary which maps each shortcut to the first scale it occurs in.
+        - `Compact - min error`. Compact representation which uses a dictionary to map every shortcut to its associated error. This representation is useful if you have many scales, where for each scale you can trivially determine whether a shortcut is present by checking if the shortcut error stored in the dictionary is smaller than the maximum allowed error of the scale. Computing the exact error of a shortcut is typically more expensive than determining whether a shortcut is valid for a pre-defined error. 
+        Of the shortcut finding algorithms listed above, only `Convex Hulls` allows for computing the exact Hausdorff distance of every shortcut, so only that algorithm can take advantage of this representation.
+
+    - `Shortcut Representation`. The shortcut graph representation that is provided when an interfacing algorithm requests all shortcuts on a given scale.
+        - `Graph`. Explicit graph representation with nodes and edges.
+        - `Intervals`. Implicit graph representation with a set of intervals `[px, py]` for every point `pi`, such that for any `x <= j <= y`, `(pi, pj)` is a shortcut.
+- `Shortcut path finding`: finding the shortest path in a pre-computed set of shortcuts, either represented using a graph:
+  - `Graph - BFS.` Breadth-first search.
+  - `Graph - Dijkstra`. Dijkstra's algorithm. For the priority queue, the following heap types can be used:
+    - `Binomial Heap`
+    - `Fibonacci Heap`
+    - `Automatic D-ary heap`
+    - `4-ary Heap`
+    - `Pairing Heap`
+
+  or a set of shortcut intervals:
+  
+  - `Intervals - BFS`. Breadth-first search.
+  - `Intervals - Range Queries`. This algorithm constructs a left-leaning red-black tree where each node `p` is annotated with the next node in a shortest path from `p` to the target node. We then use the shorcut intervals to perform range queries on this tree to find shortest path in expected `O(n log n)` time.
+
+# Input editors
+
+## Trajectory editor
+The main input editor used by all algorithm types is the trajectory editor called `Canvas`. This editor allows you to:
+
+- Insert a point into the trajectory by left clicking anywhere on the canvas. Note that the position in the trajectory at which the point is inserted is determined by the 'selected' point. You select a point by left-clicking on it, after which it turns blue. Furthermore, after creating a point it is automatically selected, allowing you to easily construct trajectories by doing a sequence of left clicks on the canvas.
+- Move a point by holding the left mouse button down on it and moving your mouse.
+- Remove a point by right clicking on it.
+- Pan the camera over the canvas by holding the right mouse button and moving the mouse.
+- Zoom out by scrolling down
+- Zoom in by scrolling up
+
+If the trajectory coordinates are longitude and latitude coordinates, you can superimpose the trajectory on a map of earth by selecting `Geo` in the top-right.
+
+## Trajectory importer
+You can also import a trajectory from a `.csv` file by clicking on the `Import` button. Each row in the `.csv` file is a trajectory coordinate, and the order of the rows determines the order of the points. The columns should be named as follows:
+
+ - `location-long`: longitude coordinate.
+ - `location-lat`: latitude coordinate.
+ - `individual-local-identifier`: a unique identifier for the trajectory. Useful for having a group of trajectories in the same dataset.
+
+ This format is typically found on [Movebank](https://www.movebank.org), a database containing many animal trajectory datasets.
+
+ After the file is imported, you can select which trajectory you want to import and the following post-processing options:
+
+ - `Cut-off`: Only use the first `x` points of the trajectory. Defaults to the full length of the trajectory.
+ - `Skip` and `every`: Lower the granularity of the trajectory by starting at the beginning of the trajectory and collect all points in order, but skipping `x` points after collecting every `y` points. Default to skipping 0 points every 1 point, effectively leaving the trajectory as-is.
+
+
+
+## Linear Hausdroff error distribution generator
+It is possible to generate a linear distribution of Haudorff distances, that is, a sequence of Hausdorff distances such that the associated amount of shortcut increases linearly over the scales. This is useful for gathering sensible running time statistics, because the running time of many of the aforementioned algorithms is determined by the amount of shortcuts. Furthermore, because you can pick a distribution associated with shortcuts of smaller or larger error, this allows you to explore how an algorithm is influenced by different kinds of shortcuts.
+
+The Hausdorff error distribution is created by selecting a shortcut error percentile range and the amount of errors you wish and clicking `Compute`. To illustrate what this means, let's say you pick a shortcut error percentile range from 25% to 60% and 10 error samples. When you click `Compute`, the Hausdorff distance of all shortcuts of the input trajectory are calculated. These distances are then ordered and the first 25% and last 40% of this list are discarded to obtain the ordered list of shortcut errors from the 25th to the 60th percentile. Then, we extract 10 errors by means of linear sampling, that is, we pick 10 equally spaced items from the start until the end of this list. This ensures a steady increase in the amount of shortcuts for each scale.
+
+Note that `Compute` computes all shortcut errors (which can take a long time) before creating the distribution. Therefore, if you have already computed a distribution for a trajectory once, you can tweak the error percentile range and amount of error samples and hit `Redistribute` to quickly recalculate the distribution based on the complete error distribution that was computed before. Furthermore, after `Compute` is finished, the complete distribution is automatically saved to disk in the same folder as the executable with the name `Error list - [INPUT NAME].json`. This file can be imported at a later point in time using the `Open` button to prevent fully recomputing all shortcut errors.
+
+### Cumulative shortcut graphs
+For algorithm type `Shortcut finding - Multi-Scale`, there is an additional checkbox called `Cumulative`. This checkbox determines whether we don't report shortcuts in the output on scale `y` if the same shortcut was already present on scale `x < y`. Checking this box basically renders the output invalid, but is useful for determining how many 'new' shortcuts are introduced at each scale.
+
+## Shortcut graph generator
+TODO
+
+# Output Visualization
+
+## Simplifications
+TODO
+
+## Shortcut graphs
+TODO
