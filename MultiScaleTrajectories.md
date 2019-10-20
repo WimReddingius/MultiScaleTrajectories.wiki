@@ -80,7 +80,7 @@ The Hausdorff error distribution is created by selecting a shortcut error percen
 
 Note that `Compute` computes all shortcut errors (which can take a long time) before creating the distribution. Therefore, if you have already computed a distribution for a trajectory once, you can tweak the error percentile range and amount of error samples and hit `Redistribute` to quickly recalculate the distribution based on the complete error distribution that was computed before. Furthermore, after `Compute` is finished, the complete distribution is automatically saved to disk in the same folder as the executable with the name `Error list - [INPUT NAME].json`. This file can be imported at a later point in time using the `Open` button to prevent fully recomputing all shortcut errors.
 
-### Cumulative shortcut graphs
+## Cumulative shortcut graphs
 For algorithm type `Shortcut finding - Multi-Scale`, there is an additional checkbox called `Cumulative`. This checkbox determines whether we don't report shortcuts in the output on scale `y` if the same shortcut was already present on scale `x < y`. Checking this box basically renders the output invalid, but is useful for determining how many 'new' shortcuts are introduced at each scale.
 
 ## Shortcut graph generator
