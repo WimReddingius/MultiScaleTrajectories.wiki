@@ -23,8 +23,9 @@ For context on the algorithms and techniques described below, see [my thesis](ht
      - `Shortcut Set Builder`. This is the means of representing the shortcuts over the various scales.
         - `Simple`. A simple representation which explicitly stores a shortcut graph representation for each scale.
         - `Compact - min level`. Compact representation for reducing memory pressure when simplifying for many scales. For this representation, we use the fact that if a shortcut occurs on scale `x`, it must also occur in all scales `y` where `y > x`, since these scales will allow for a higher error. This representation takes advantage of this by simply maintaining a dictionary which maps each shortcut to the first scale it occurs in.
-        - `Compact - min error`. Compact representation which uses a dictionary to map every shortcut to its associated error. This representation is useful if you have many scales, where for each scale you can trivially determine whether a shortcut is present by checking if the shortcut error stored in the dictionary is smaller than the maximum allowed error of the scale. Computing the exact error of a shortcut is typically more expensive than determining whether a shortcut is valid for a pre-defined error. 
-        Of the shortcut finding algorithms listed above, only `Convex Hulls` allows for computing the exact Hausdorff distance of every shortcut, so only that algorithm can take advantage of this representation.
+        - `Compact - min error`. Compact representation which uses a dictionary to map every shortcut to its associated error. This representation is useful if you have many scales, such that for every scale you can trivially determine whether a shortcut is present by checking if the shortcut error stored in the dictionary is smaller than the maximum allowed error of that scale. 
+
+          However, computing the exact error of a shortcut is typically more expensive than determining whether a shortcut is valid for a pre-defined error. Of the shortcut finding algorithms listed above, only `Convex Hulls` allows for computing the exact Hausdorff distance of every shortcut, so only that algorithm can take advantage of this representation.
 
     - `Shortcut Representation`. The shortcut graph representation that is provided when an interfacing algorithm requests all shortcuts on a given scale.
         - `Graph`. Explicit graph representation with nodes and edges.
@@ -48,12 +49,12 @@ For context on the algorithms and techniques described below, see [my thesis](ht
 ## Trajectory editor
 The main input editor used by all algorithm types is the trajectory editor called `Canvas`. This editor allows you to:
 
-- Insert a point into the trajectory by left clicking anywhere on the canvas. Note that the position in the trajectory at which the point is inserted is determined by the 'selected' point. You select a point by left-clicking on it, after which it turns blue. Furthermore, after creating a point it is automatically selected, allowing you to easily construct trajectories by doing a sequence of left clicks on the canvas.
+- Insert a point into the trajectory by left clicking anywhere on the canvas. Note that the position in the trajectory at which the point is inserted is determined by the 'selected' point. You select a point by left-clicking on it, after which it turns blue. Furthermore, when creating a point it is automatically selected, allowing you to easily construct trajectories by doing a sequence of clicks on the canvas.
 - Move a point by holding the left mouse button down on it and moving your mouse.
 - Remove a point by right clicking on it.
 - Pan the camera over the canvas by holding the right mouse button and moving the mouse.
-- Zoom out by scrolling down
-- Zoom in by scrolling up
+- Zoom out by scrolling down.
+- Zoom in by scrolling up.
 
 If the trajectory coordinates are longitude and latitude coordinates, you can superimpose the trajectory on a map of earth by selecting `Geo` in the top-right.
 
@@ -78,7 +79,7 @@ It is possible to generate a linear distribution of Haudorff distances, that is,
 
 The Hausdorff error distribution is created by selecting a shortcut error percentile range and the amount of errors you wish and clicking `Compute`. To illustrate what this means, let's say you pick a shortcut error percentile range from 25% to 60% and 10 error samples. When you click `Compute`, the Hausdorff distance of all shortcuts of the input trajectory are calculated. These distances are then ordered and the first 25% and last 40% of this list are discarded to obtain the ordered list of shortcut errors from the 25th to the 60th percentile. Then, we extract 10 errors by means of linear sampling, that is, we pick 10 equally spaced items from the start until the end of this list. This ensures a steady increase in the amount of shortcuts for each scale.
 
-Note that `Compute` computes all shortcut errors (which can take a long time) before creating the distribution. Therefore, if you have already computed a distribution for a trajectory once, you can tweak the error percentile range and amount of error samples and hit `Redistribute` to quickly recalculate the distribution based on the complete error distribution that was computed before. Furthermore, after `Compute` is finished, the complete distribution is automatically saved to disk in the same folder as the executable with the name `Error list - [INPUT NAME].json`. This file can be imported at a later point in time using the `Open` button to prevent fully recomputing all shortcut errors.
+Note that `Compute` computes all shortcut errors (which can take a long time) before creating the distribution. If you have already computed a distribution before and you only want to tweak the distribution options, you can click `Redistribute` to quickly recalculate the distribution without recomputing all shortcut errors. Furthermore, after `Compute` is finished, the complete distribution is automatically saved to disk in the same folder as the executable with the name `Error list - [INPUT NAME].json`. This file can be imported at a later point in time using the `Open` button to prevent fully recomputing all shortcut errors.
 
 ## Cumulative shortcut graphs
 For algorithm type `Shortcut finding - Multi-Scale`, there is an additional checkbox called `Cumulative`. This checkbox determines whether we don't report shortcuts in the output on scale `y` if the same shortcut was already present on scale `x < y`. Checking this box basically renders the output invalid, but is useful for determining how many 'new' shortcuts are introduced at each scale.
