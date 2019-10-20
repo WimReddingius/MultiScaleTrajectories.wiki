@@ -3,7 +3,7 @@ For context on the algorithms and techniques described below, see [my thesis](ht
 # Algorithm types and implementations
 
 - `Single Trajectory Multi-Scale Simplification`: simplifying an input curve at various levels of details using a given set of error criteria.
-  - `H - Optimal - Cubic`. progressive. Optimal progressive simplification algorithm running in using weighted Imai-Iri simplification.
+  - `H - Optimal - Cubic`. progressive. Optimal progressive simplification algorithm using weighted Imai-Iri simplification.
   - `H - Optimal - Quartic`. progressive. A slower version of the optimal progressive simplification algorithm, which uses a separate run of Dijkstra's algorithm for computing the shortcut weight of every shortcut on every scale, as opposed to running Dijkstra only once for every shortcut sharing the same source node.
   - `H - Imai Iri Bottom Up`. Progressive simplification heuristic using Imai-Iri which starts at the finest scale, and restricts simplification of the next (coarser) scale to strictly contain a subset of the resulting simplification to ensure the resulting simplification is progressive.
   - `H - Imai Iri Bottom Up - Cao`. The same simplification heuristic, but ensures that the resulting simplification is progressive by re-using the simplification of the previous (finer) scale as input for the simplification of the next (coarser) scale (as proposed by Cao et al.). Faster, but will not guarantee that the simplification holds to the error criterion.
@@ -69,7 +69,7 @@ You can also import a trajectory from a `.csv` file by clicking on the `Import` 
  After the file is imported, you can select which trajectory you want to import and the following post-processing options:
 
  - `Cut-off`: Only use the first `x` points of the trajectory. Defaults to the full length of the trajectory.
- - `Skip` and `every`: Lower the granularity of the trajectory by starting at the beginning of the trajectory and collect all points in order, but skipping `x` points after collecting every `y` points. Default to skipping 0 points every 1 point, effectively leaving the trajectory as-is.
+ - `Skip` and `every`: Lower the granularity of the trajectory by starting at the beginning of the trajectory and collect all points in order, but skipping `x` points after collecting every `y` points. Defaults to skipping 0 points every 1 point, effectively leaving the trajectory as-is.
 
 
 
