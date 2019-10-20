@@ -92,4 +92,4 @@ For algorithm type `Shortcut Path Finding`, you can generate the input shortcuts
 TODO
 
 ## Shortcut graphs
-TODO
+For algorithm type `Shortcut finding - Multi-Scale`, you can visualize the shortcuts for a trajectory on a grid using the `Colored Grid` visualization type. This shows a grid where each cell at position `(x, y)` shows the color green if shortcut `(px, py)` is a shortcut, and red if it is not. Note that the origin of the grid is at the top-left, and that the grid is mirrored diagonally.
