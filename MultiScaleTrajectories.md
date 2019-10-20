@@ -91,12 +91,12 @@ For algorithm type `Shortcut Path Finding`, you can generate the input shortcuts
 ## Simplifications
 There are three different visualization types for visualizing a progressive simplification:
 
-- `Level Trajectory - Canvas`. Basic visualization for showing progressive simplifications which only shows a single simplification at a time. By default, the first simplification shown is that of the lowest scale and thus has the highest details. You can go to the next (coarser) scale by hitting the up arrow key, and go the previous (finer) scale by hitting the down arrow key.
+- `Level Trajectory - Canvas`. Basic visualization for showing progressive simplifications which only shows a single simplification at a time. By default, the first simplification shown is that of the lowest scale and thus has the highest detail. You can go to the next (coarser) scale by hitting the up-arrow key, and go the previous (finer) scale by hitting the down-arrow key.
 - `Level Trajectory - Geo`. Same as `Level Trajectory - Canvas`, but we superimpose the trajectory on a map of earth. Useful if the trajectory is a real-world movement trajectory.
 - `Level Trajectory - Geo - Auto`. Same as `Level Trajectory - Geo`, but instead of manually switching between the scales, this visualization tries to match the simplification scale to the zoom level, given a predefined `Detail` factor. More specifically, this `Detail` factor can be changed to specify how many times you want the simplification error to fit on screen horizontally. For instance, if my detail factor is set to 10 and the map has width 80, then I will show the simplification with the lowest detail but with a maximum error of 80 / 10 = 8.
 
 ## Shortcut graphs
-For algorithm type `Shortcut finding - Multi-Scale`, you can visualize the shortcuts for a trajectory on a grid using the `Colored Grid` visualization type. This shows a grid where each cell at position `(x, y)` shows the color green if shortcut `(px, py)` is a shortcut, and red if it is not. Note that the origin of the grid is at the top-left, and that the grid is mirrored diagonally. Similar to simplification visualizations, you can use the arrow keys to switch between scales.
+For algorithm type `Shortcut finding - Multi-Scale`, you can visualize the shortcuts for a trajectory on a grid using the `Colored Grid` visualization type. This shows a grid where each cell at position `(x, y)` shows the color black if shortcut `(px, py)` is a shortcut, and white if it is not. Note that the origin of the grid is at the top-left, and that the grid is mirrored diagonally. Similar to simplification visualizations, you can use the arrow keys to switch between scales.
 
 ## Shortcut graph weights
 
