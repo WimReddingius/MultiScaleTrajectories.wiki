@@ -84,7 +84,7 @@ Note that `Compute` computes all shortcut errors (which can take a long time) be
 For algorithm type `Shortcut finding - Multi-Scale`, there is an additional checkbox called `Cumulative`. This checkbox determines whether we don't report shortcuts in the output on scale `y` if the same shortcut was already present on scale `x < y`. Checking this box basically renders the output invalid, but is useful for determining how many 'new' shortcuts are introduced at each scale.
 
 ## Shortcut graph generator
-TODO
+For algorithm type `Shortcut Path Finding`, you can generate the input shortcuts for a trajectory by specifying an error and clicking `Compute Shortcuts`. You can specify whether you want to compute all shortcuts (`Start to end`) or for a contiguous subsequence of the trajectory (`From x to y`).
 
 # Output Visualization
 
