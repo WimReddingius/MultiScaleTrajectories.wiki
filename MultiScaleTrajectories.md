@@ -69,17 +69,24 @@ You can also import a trajectory from a `.csv` file by clicking on the `Import` 
 
  After the file is imported, you can select which trajectory you want to import and the following post-processing options:
 
- - `Cut-off`: Only use the first `x` points of the trajectory. Defaults to the full length of the trajectory.
- - `Skip` and `every`: Lower the granularity of the trajectory by starting at the beginning of the trajectory and collect all points in order, but skipping `x` points after collecting every `y` points. Defaults to skipping 0 points every 1 point, effectively leaving the trajectory as-is.
+ - `From` s `to` e: Allows for extracting a range from the imported curve. Defaults to the full extent of the trajectory (s = 1 and e = curve length).
+ - `Downsampling` d: Lower the granularity of the chosen range by starting but for every point 1 <= i <= z, we extract point j from the original range where j = floor((start - 1 + (i * (e - s))) / d).
 
+## Error samplers
 
+### Zoom aware
 
-## Linear Hausdroff error distribution generator
-It is possible to generate a linear distribution of Haudorff distances, that is, a sequence of Hausdorff distances such that the associated amount of shortcut increases linearly over the scales. This is useful for gathering sensible running time statistics, because the running time of many of the aforementioned algorithms is determined by the amount of shortcuts. Furthermore, because you can pick a distribution associated with shortcuts of smaller or larger error, this allows you to explore how an algorithm is influenced by different kinds of shortcuts.
+The first error sampler focuses on cartographic application, by trying to match every simplification scale to a specific zoom level. We do this by choosing a detail factor `p` between 0 and 1, which is multiplied with the diagonal length `d` of the bounding box of the input curve to get a baseline. We then take this baseline, and sample errors by scaling back proportional to a zooming factor `f`. The effect is that if we use a zoomable map with the same zooming factor and position the viewport to fit the input curve, we can zoom in and have a separate simplification available at each zooming level. The amount of detail will grow proportional to the zooming factor, such that you will never have too many/few points. We use the following formula to compute each error sample eps_i when simplifying for `m` zoom levels:
 
-The Hausdorff error distribution is created by selecting a shortcut error percentile range and the amount of errors you wish and clicking `Compute`. To illustrate what this means, let's say you pick a shortcut error percentile range from 25% to 60% and 10 error samples. When you click `Compute`, the Hausdorff distance of all shortcuts of the input trajectory are calculated. These distances are then ordered and the first 25% and last 40% of this list are discarded to obtain the ordered list of shortcut errors from the 25th to the 60th percentile. Then, we extract 10 errors by means of linear sampling, that is, we pick 10 equally spaced items from the start until the end of this list. This ensures a steady increase in the amount of shortcuts for each scale.
+`eps_i = (p * d) / (f^{m - i})`
+
+### Shortcut error
+It is also possible to generate a linear distribution of Haudorff distances, that is, a sequence of Hausdorff distances such that the associated amount of shortcuts increases linearly over the scales. This is useful for analysis, because the algorithms using Imai Iri are bounded by both the amount and distribution of the shortcuts.
+
+The Hausdorff error distribution is created by selecting a shortcut error percentile range you wish and clicking `Compute`. The number of errors generated depends on how many are in the error criteria list. To illustrate what this means, let's say you pick a shortcut error percentile range from 25% to 60% and 10 error samples. When you click `Compute`, the Hausdorff distance of all shortcuts of the input trajectory are calculated. These distances are then ordered and the first 25% and last 40% of this list are discarded to obtain the ordered list of shortcut errors from the 25th to the 60th percentile. Then, we extract 10 errors by means of linear sampling, that is, we pick 10 equally spaced items from the start until the end of this list. This ensures a steady increase in the amount of shortcuts for each scale.
 
 Note that `Compute` computes all shortcut errors (which can take a long time) before creating the distribution. If you have already computed a distribution before and you only want to tweak the distribution options, you can click `Redistribute` to quickly recalculate the distribution without recomputing all shortcut errors. Furthermore, after `Compute` is finished, the complete distribution is automatically saved to disk in the same folder as the executable with the name `Error list - [INPUT NAME].json`. This file can be imported at a later point in time using the `Open` button to prevent fully recomputing all shortcut errors.
+
 
 ## Cumulative shortcut graphs
 For algorithm type `Shortcut finding - Multi-Scale`, there is an additional checkbox called `Cumulative`. This checkbox determines whether we don't report shortcuts in the output on scale `y` if the same shortcut was already present on scale `x < y`. Checking this box basically renders the output invalid, but is useful for determining how many 'new' shortcuts are introduced at each scale.
