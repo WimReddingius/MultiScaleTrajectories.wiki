@@ -74,13 +74,13 @@ You can also import a trajectory from a `.csv` file by clicking on the `Import` 
 
 ## Error samplers
 
-### Zoom aware
+### Zoom Aware
 
 The first error sampler focuses on cartographic application, by trying to match every simplification scale to a specific zoom level. We do this by choosing a detail factor `p` between 0 and 1, which is multiplied with the diagonal length `d` of the bounding box of the input curve to get a baseline. We then take this baseline, and sample errors by scaling back proportional to a zooming factor `f`. The effect is that if we use a zoomable map with the same zooming factor and position the viewport to fit the input curve, we can zoom in and have a separate simplification available at each zooming level. The amount of detail will grow proportional to the zooming factor, such that you will never have too many/few points. We use the following formula to compute each error sample eps_i when simplifying for `m` zoom levels:
 
 `eps_i = (p * d) / f^{m - i}`
 
-### Shortcut error
+### Shortcut Error
 It is also possible to generate a linear distribution of Haudorff distances, that is, a sequence of Hausdorff distances such that the associated amount of shortcuts increases linearly over the scales. This is useful for analysis, because the algorithms using Imai Iri are bounded by both the amount and distribution of the shortcuts.
 
 The Hausdorff error distribution is created by selecting a shortcut error percentile range you wish and clicking `Compute`. The number of errors generated depends on how many are in the error criteria list. To illustrate what this means, let's say you pick a shortcut error percentile range from 25% to 60% and 10 error samples. When you click `Compute`, the Hausdorff distance of all shortcuts of the input trajectory are calculated. These distances are then ordered and the first 25% and last 40% of this list are discarded to obtain the ordered list of shortcut errors from the 25th to the 60th percentile. Then, we extract 10 errors by means of linear sampling, that is, we pick 10 equally spaced items from the start until the end of this list. This ensures a steady increase in the amount of shortcuts for each scale.
