@@ -78,7 +78,7 @@ You can also import a trajectory from a `.csv` file by clicking on the `Import` 
 
 The first error sampler focuses on cartographic application, by trying to match every simplification scale to a specific zoom level. We do this by choosing a detail factor `p` between 0 and 1, which is multiplied with the diagonal length `d` of the bounding box of the input curve to get a baseline. We then take this baseline, and sample errors by scaling back proportional to a zooming factor `f`. The effect is that if we use a zoomable map with the same zooming factor and position the viewport to fit the input curve, we can zoom in and have a separate simplification available at each zooming level. The amount of detail will grow proportional to the zooming factor, such that you will never have too many/few points. We use the following formula to compute each error sample eps_i when simplifying for `m` zoom levels:
 
-`eps_i = (p * d) / (f^{m - i})`
+`eps_i = (p * d) / f^{m - i}`
 
 ### Shortcut error
 It is also possible to generate a linear distribution of Haudorff distances, that is, a sequence of Hausdorff distances such that the associated amount of shortcuts increases linearly over the scales. This is useful for analysis, because the algorithms using Imai Iri are bounded by both the amount and distribution of the shortcuts.
