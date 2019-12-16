@@ -18,7 +18,7 @@ For context on the algorithms and techniques described below, see [my thesis](ht
   - `Brute force`. Naive implementation which explicitly calculates the Hausdorff distance for each shortcut independently.
   - `Chin Chan`. Chin and Chan's algorithm for constructing the shortcut graph. Commonly used in unison with Imai-Iri when simplifying for the Hausdorff distance.
   - `Convex Hulls`. Uses convex hulls of contiguous sequences of the input curve to incrementally determine the exact Hausdorff distance of every shortcut with a common source node `pi`. This is done using extreme point queries on a left-leaning red-black trees annotated with the point furthest from `pi`.
-  - `Convex Hulls - Optimized`. Same algorithm as above, but optimized for construction of explicit shortcut graph representation per scale, i.e. the same as a `Simple` Shortcut Set Builder, as explained below.
+  - `Convex Hulls - Optimized`. Same algorithm as above, but optimized for construction of an explicit shortcut graph representation per scale. Therefore, the shortcut set builder configuration (see below) is ignored. The same output is generated as a `Simple` shortcut set builder.
    
    The following options are available for each of these algorithms:
      - `Shortcut Set Builder`. This is the means of representing the shortcuts over the various scales.
