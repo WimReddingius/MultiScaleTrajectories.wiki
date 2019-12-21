@@ -70,8 +70,8 @@ You can also import a trajectory from a `.csv` file by clicking on the `Import` 
 
  After the file is imported, you can select which trajectory you want to import and the following post-processing options:
 
- - `From` s `to` e: Allows for extracting a range from the imported curve. Defaults to the full extent of the trajectory (`s` = 1 and `e` = curve length).
- - `Downsampling` d: Lower the granularity of the chosen range by starting but for every point 1 <= i <= d, we extract point j from the original range where j = start + floor(((i - 1) * (e - s)) / (d - 1)).
+ - `From: s to: e`: Allows for extracting a range from the imported curve. Defaults to the full extent of the trajectory (`s` = 1 and `e` = curve length).
+ - `Downsampling: d`: Lower the granularity of the chosen range by starting but for every point `1 <= i <= d`, we extract point `j` from the original range where `j = start + floor(((i - 1) * (e - s)) / (d - 1))`.
 
 ## Error samplers
 
