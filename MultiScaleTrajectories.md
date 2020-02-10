@@ -1,4 +1,4 @@
-For context on the algorithms and techniques described below, see [my thesis](https://iverb.me/research/thesis.pdf).
+For context on the algorithms and techniques described below, see [our paper](https://www.sciencedirect.com/science/article/pii/S0925772120300146).
 
 # Algorithm types and implementations
 
